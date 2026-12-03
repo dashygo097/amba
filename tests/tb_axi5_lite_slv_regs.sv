@@ -6,17 +6,20 @@ module tb_axi5_lite_slv_regs #(
     parameter bit ENABLE_SIZE = 1'b1,
     parameter bit ENABLE_SIDEBANDS = 1'b1
 ) ();
-  timeunit 1ns; timeprecision 1ps;
-
   localparam int unsigned AddrWidth = 32;
   localparam int unsigned DataWidth = 32;
-  localparam int unsigned NumRegs   = 5;
+  localparam int unsigned WriteIdWidth = 5;
+  localparam int unsigned ReadIdWidth = 3;
+  localparam int unsigned SubsysIdWidth = 4;
+  localparam int unsigned NumRegs = 5;
+
   typedef logic [6:0] req_user_t;
   typedef logic [8:0] data_user_t;
   typedef logic [3:0] resp_user_t;
 
   logic clk_i = 1'b0;
   logic rst_n_i;
+
   axi5_lite_if #(
       .ADDR_WIDTH    (AddrWidth),
       .DATA_WIDTH    (DataWidth),
@@ -24,13 +27,13 @@ module tb_axi5_lite_slv_regs #(
       .O_EN_SIZE     (ENABLE_SIZE),
       .OI_EN_PROT    (ENABLE_SIDEBANDS),
       .OO_EN_ID      (ENABLE_SIDEBANDS),
-      .ID_W_WIDTH    (5),
-      .ID_R_WIDTH    (3),
+      .ID_W_WIDTH    (WriteIdWidth),
+      .ID_R_WIDTH    (ReadIdWidth),
       .OO_EN_IDUNQ   (ENABLE_SIDEBANDS),
       .O_EN_USER     (ENABLE_SIDEBANDS),
       .O_EN_WAKEUP   (ENABLE_SIDEBANDS),
       .O_EN_SUBSYSTEM(ENABLE_SIDEBANDS),
-      .SUBSYSID_WIDTH(4),
+      .SUBSYSID_WIDTH(SubsysIdWidth),
       .req_user_t    (req_user_t),
       .data_user_t   (data_user_t),
       .resp_user_t   (resp_user_t)
@@ -40,11 +43,11 @@ module tb_axi5_lite_slv_regs #(
   );
 
   typedef axi5_verify_pkg::lite_types#(
-      .ADDR_WIDTH    ($bits(axi.AWADDR)),
-      .DATA_WIDTH    ($bits(axi.WDATA)),
-      .ID_W_WIDTH    ($bits(axi.AWID)),
-      .ID_R_WIDTH    ($bits(axi.ARID)),
-      .SUBSYSID_WIDTH($bits(axi.AWSUBSYSID)),
+      .ADDR_WIDTH    (AddrWidth),
+      .DATA_WIDTH    (DataWidth),
+      .ID_W_WIDTH    (WriteIdWidth),
+      .ID_R_WIDTH    (ReadIdWidth),
+      .SUBSYSID_WIDTH(SubsysIdWidth),
       .req_user_t    (req_user_t),
       .data_user_t   (data_user_t),
       .resp_user_t   (resp_user_t)
